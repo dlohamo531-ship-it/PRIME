@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "primeclient",
+  "version": "${version}",
+  "name": "PRIME CLIENT",
+  "description": "Config Manager, PRIME CHUNK Amethyst Detection, Analyse-Übersicht und HUD für Minecraft 1.21.11.",
+  "authors": ["PRIME"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["net.primeclient.PrimeBootstrap"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
