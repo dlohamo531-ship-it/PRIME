@@ -115,9 +115,13 @@ public final class PrimeSections {
     private static JsonObject moduleDefaults() {
         JsonObject o = new JsonObject();
         JsonObject t = new JsonObject();
-        for (String m : new String[]{"esp", "spawner_alert", "prime_chunk", "prime_amethyst"}) t.addProperty(m, false);
+        for (String m : new String[]{"esp", "spawner_alert", "prime_chunk", "prime_amethyst"}) t.addProperty(m, m.equals("prime_amethyst"));
         o.add("toggles", t);
-        o.add("settings", new JsonObject());
+        JsonObject st = new JsonObject();
+        JsonObject master = new JsonObject();
+        master.addProperty("key", 269); // END: Master-Schalter alle Module AUS/AN
+        st.add("master", master);
+        o.add("settings", st);
         o.add("keybinds", new JsonObject());
         o.add("ranges", new JsonObject());
         JsonObject snd = new JsonObject();

@@ -17,6 +17,9 @@ import net.primeclient.analysis.AnalysisHub;
 import net.primeclient.config.ConfigManager;
 import net.primeclient.config.PrimeSections;
 import net.primeclient.hud.AmethystHudElement;
+import net.primeclient.module.ModuleManager;
+import net.primeclient.module.impl.*;
+import net.primeclient.ui.ClickGui;
 import net.primeclient.ui.ConfigScreen;
 
 import java.util.Map;
@@ -26,6 +29,7 @@ public final class PrimeBootstrap implements ClientModInitializer {
     public static PrimeSections SETTINGS;
     public static AmethystScanner AMETHYST;
     public static AnalysisHub HUB;
+    public static ModuleManager MODULES;
 
     @Override
     public void onInitializeClient() {
@@ -41,6 +45,20 @@ public final class PrimeBootstrap implements ClientModInitializer {
         HUB = new AnalysisHub();
         HUB.register(AMETHYST);
 
+        // Module (RightShift öffnet das Menü)
+        MODULES = new ModuleManager(SETTINGS.modules, () -> {
+            if (mc.player != null && mc.currentScreen == null) mc.setScreen(new ClickGui(MODULES, CONFIG));
+        });
+        MODULES.register(new AutoCrystal());
+        MODULES.register(new MaceSwap());
+        MODULES.register(new ElytraMaceSwap());
+        MODULES.register(new StunSlam());
+        MODULES.register(new AutoTotem());
+        MODULES.register(new Sprint());
+        MODULES.register(new Fullbright());
+        MODULES.register(new PrimeAmethystModule(SETTINGS.amethyst));
+
+        ClientTickEvents.START_CLIENT_TICK.register(client -> MODULES.tick());
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> AMETHYST.onChunkLoad(chunk.getPos()));
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> AMETHYST.onChunkUnload(chunk.getPos()));
         ClientTickEvents.END_CLIENT_TICK.register(AMETHYST::tick);
@@ -51,9 +69,12 @@ public final class PrimeBootstrap implements ClientModInitializer {
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> CONFIG.shutdown());
 
-        // /prime configs  -> Config-Verwaltung öffnen | /prime overview -> gemeinsame Analyse-Übersicht
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("prime")
+                        .then(ClientCommandManager.literal("gui").executes(c -> {
+                            mc.send(() -> mc.setScreen(new ClickGui(MODULES, CONFIG)));
+                            return 1;
+                        }))
                         .then(ClientCommandManager.literal("configs").executes(c -> {
                             mc.send(() -> mc.setScreen(new ConfigScreen(CONFIG, null)));
                             return 1;
